@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>NR Rental</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EF6B27">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--o:#EF6B27;--k:#000;--bg:#f7f7f7;--card:#fff;--mut:#6b6b6b;--line:#dcdcdc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--k);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;border-bottom:4px solid var(--o)}
+header img{height:46px;width:auto;display:block}
+header b{font-size:13px;color:var(--mut);font-weight:600}
+main{flex:1;overflow:auto;padding:16px 14px 24px}
+.tab{display:none}.tab.on{display:block}
+nav{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12px;color:var(--mut)}
+nav button span{display:block;font-size:21px;line-height:1.2}
+nav button.on{color:var(--o);font-weight:800;box-shadow:inset 0 3px 0 var(--o)}
+h3{margin:22px 0 8px;font-size:17px;font-weight:800}
+.mic-wrap{text-align:center;padding:8px 0 4px}
+#mic{width:150px;height:150px;border-radius:50%;border:0;background:var(--o);color:#fff;font-size:62px;box-shadow:0 0 0 10px rgba(239,107,39,.18)}
+#mic.on{background:var(--k);animation:p 1.4s ease-in-out infinite}
+@keyframes p{50%{box-shadow:0 0 0 22px rgba(239,107,39,.22)}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
+#st{margin-top:14px;font-weight:700;font-size:16px}
+.live{min-height:24px;margin:6px 0 10px;text-align:center;color:var(--mut);font-style:italic}
+.sw{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:12px;font-size:14px;margin-bottom:12px}
+.sw input{width:22px;height:22px;accent-color:var(--o);flex:none}
+.row{display:flex;gap:8px;margin:8px 0}.row.sp{justify-content:space-between;align-items:center}
+input[type=text],input:not([type]),select{flex:1;min-width:0;padding:12px;border:1px solid var(--line);background:#fff;font-size:16px;border-radius:0}
+.btn{background:var(--o);color:#fff;border:0;padding:12px 16px;font-size:15px;font-weight:700}
+.btn.s{padding:9px 12px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);padding:12px;margin:8px 0;font-size:14px;line-height:1.5}
+.card.rr{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.dn{opacity:.45}
+.mut{color:var(--mut);font-size:14px}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th{background:var(--k);color:#fff;text-align:left;padding:8px;font-weight:700;position:sticky;top:0}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
+td:nth-child(4){min-width:170px}
+.ib{border:0;background:none;font-size:18px;padding:4px 6px}
+#ban{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0));z-index:9;background:var(--k);color:#fff;padding:14px;display:flex;gap:10px;justify-content:space-between;align-items:center;border-left:8px solid var(--o);font-weight:700}
+#ban[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--k);color:#fff;padding:11px 16px;max-width:90%;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:8}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#pr{display:none}
+@media print{
+@page{size:A4;margin:12mm}
+html,body{height:auto;background:#fff;display:block;padding:0}
+body>*:not(#pr){display:none!important}
+#pr{display:block;color:#000;font-family:system-ui,sans-serif}
+#pr h2{margin:10px 0 2px;font-size:20px}
+#pr p{margin:0 0 12px;color:#444;font-size:12px}
+#pr table{min-width:0;width:100%;font-size:12px;border-collapse:collapse}
+#pr th{background:#000!important;color:#fff!important;position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#pr td,#pr th{border:1px solid #bbb;padding:6px}
+#pr tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt="NR Rentals"><b>Libreta Rental</b></header>
+<div id="ban" hidden><span id="bt"></span><button class="btn s" id="bo">Listo</button></div>
+<main>
+<section id="t-dic" class="tab on">
+  <div class="mic-wrap"><button id="mic" aria-label="Dictar nota">🎙</button><div id="st">Toca el micrófono y habla</div></div>
+  <div id="live" class="live"></div>
+  <label class="sw"><input type="checkbox" id="wake"><span>Escuchar “Hey Sercon” sin tocar el botón. Funciona con la app abierta y la pantalla encendida.</span></label>
+  <div class="row"><input id="txt" placeholder="O escribe la nota aquí"><button class="btn" id="add">Guardar</button></div>
+  <div class="card"><b>Puedes decir:</b><br>“Hoy cambié el martillo de la Chela”<br>“La Black solo trabajó 5.8 horas”<br>“Recuérdame mañana a las 7 revisar aceite de la Black”</div>
+  <h3>Últimas notas</h3><div id="last"></div>
+</section>
+<section id="t-not" class="tab">
+  <div class="row"><select id="fm"></select><input id="q" placeholder="Buscar"></div>
+  <div class="row sp"><span id="tot" class="mut"></span><button class="btn s" id="exp">Guardar PDF</button></div>
+  <div class="tw"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Máquina</th><th>Nota</th><th>Hrs</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<section id="t-rem" class="tab">
+  <p class="mut">Los avisos suenan con la app abierta. Di “recuérdame mañana a las 7 …”, “en 30 minutos …” o “el viernes a las 3 pm …”.</p>
+  <div id="rl"></div>
+</section>
+<section id="t-mac" class="tab">
+  <p class="mut">Cada máquina tiene un nombre completo y uno o más apodos (separados por coma). Si dices el apodo, la nota se guarda con esa máquina.</p>
+  <div id="ml"></div>
+  <h3>Agregar máquina</h3>
+  <div class="row"><input id="ma" placeholder="Apodo (ej. chela, la chela)"></div>
+  <div class="row"><input id="mn" placeholder="Nombre completo (ej. Sany BHL75 #1)"><button class="btn" id="mb">Agregar</button></div>
+</section>
+</main>
+<div id="pr"></div>
+<div id="toast"></div>
+<nav>
+  <button class="on" data-t="dic"><span>🎙</span>Dictar</button>
+  <button data-t="not"><span>📋</span>Notas</button>
+  <button data-t="rem"><span>⏰</span>Avisos</button>
+  <button data-t="mac"><span>🚜</span>Máquinas</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('No pude guardar en este teléfono')}};
+let notes=ld('nr_notes',[]),rems=ld('nr_rem',[]),mach=ld('nr_mach',[{a:'chela',n:'Sany BHL75 #1'},{a:'black',n:'Sany BHL75 #2'}]);
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DN=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const pad=n=>String(n).padStart(2,'0');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const dF=t=>{const d=new Date(t);return DIAS[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+const hF=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3800)}
+function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';speechSynthesis.speak(u)}catch(e){}}
+function beep(f=880,d=.15){try{const c=beep.c||(beep.c=new AudioContext());const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function askPerm(){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+
+/* ---------- Notas ---------- */
+function findM(t){const n=norm(t);for(const m of mach){if(m.a.split(',').some(a=>{a=norm(a.trim());return a&&new RegExp('\\b'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(n)}))return m.n}return ''}
+function addNote(t){
+  const h=norm(t).match(/(\d+(?:[.,]\d+)?)\s*horas?/);
+  const n={id:Date.now(),ts:Date.now(),m:findM(t),t:t[0].toUpperCase()+t.slice(1),h:h?parseFloat(h[1].replace(',','.')):''};
+  notes.unshift(n);sv('nr_notes',notes);render();
+  toast('Anotado: '+(n.m||'General')+(n.h!==''?' · '+n.h+' h':''));
+  say('Anotado'+(n.m?' en '+n.m.replace('#','número '):'')+(n.h!==''?', '+n.h+' horas':''));
+}
+function filtered(){const f=$('fm').value,q=norm($('q').value||'');return notes.filter(n=>(!f||(f==='_g'?!n.m:n.m===f))&&(!q||norm(n.t+' '+n.m).includes(q)))}
+function render(){
+  const cur=$('fm').value;
+  $('fm').innerHTML='<option value="">Todas las máquinas</option>'+mach.map(m=>`<option>${esc(m.n)}</option>`).join('')+'<option value="_g">General</option>';
+  $('fm').value=cur;
+  const l=filtered();
+  const tot=l.reduce((s,n)=>s+(+n.h||0),0);
+  $('tot').textContent=l.length+' notas · '+Math.round(tot*10)/10+' horas';
+  $('tb').innerHTML=l.length?l.map(row).join(''):'<tr><td colspan="6" class="mut">Aún no hay notas. Ve a Dictar y habla.</td></tr>';
+  $('last').innerHTML=notes.slice(0,4).map(n=>`<div class="card"><b>${dF(n.ts)} ${hF(n.ts)}</b> · ${esc(n.m||'General')}<br>${esc(n.t)}${n.h!==''?' <b>('+n.h+' h)</b>':''}</div>`).join('')||'<p class="mut">Todavía no hay notas.</p>';
+}
+const row=n=>`<tr><td>${dF(n.ts)}</td><td>${hF(n.ts)}</td><td>${esc(n.m||'General')}</td><td>${esc(n.t)}</td><td>${n.h}</td><td style="white-space:nowrap"><button class="ib" data-e="${n.id}">✏️</button><button class="ib" data-d="${n.id}">🗑</button></td></tr>`;
+$('tb').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){if(confirm('¿Borrar esta nota?')){notes=notes.filter(n=>n.id!=b.dataset.d);sv('nr_notes',notes);render()}}
+  if(b.dataset.e){const n=notes.find(x=>x.id==b.dataset.e);const v=prompt('Editar nota',n.t);if(v===null)return;const h=prompt('Horas (vacío si no aplica)',n.h);n.t=v;n.m=findM(v)||n.m;n.h=h===null||h.trim()===''?'':parseFloat(h.replace(',','.'));sv('nr_notes',notes);render()}
+};
+$('fm').onchange=$('q').oninput=render;
+$('exp').onclick=()=>{
+  const l=filtered(),tot=Math.round(l.reduce((a,n)=>a+(+n.h||0),0)*10)/10;
+  const f=$('fm').value,fn=!f?'Todas las máquinas':f==='_g'?'General':f;
+  $('pr').innerHTML=`<img src="logo.jpg" alt="NR Rentals" style="height:60px"><h2>Libreta Rental · ${esc(fn)}</h2><p>Generado ${dF(Date.now())} ${hF(Date.now())} · ${l.length} notas · ${tot} horas</p><table><thead><tr><th>Fecha</th><th>Hora</th><th>Máquina</th><th>Nota</th><th>Hrs</th></tr></thead><tbody>${l.map(n=>`<tr><td>${dF(n.ts)}</td><td>${hF(n.ts)}</td><td>${esc(n.m||'General')}</td><td>${esc(n.t)}</td><td>${n.h}</td></tr>`).join('')}</tbody></table>`;
+  const d=new Date(),old=document.title;
+  document.title='Rental_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+  window.onafterprint=()=>{document.title=old};
+  toast('Elige “Guardar como PDF” en la ventana que se abre');
+  setTimeout(()=>window.print(),500);
+};
+
+/* ---------- Recordatorios ---------- */
+function addRem(raw){
+  let t=raw.replace(/^\s*(recu[eé]rdame|recordatorio( de| para)?|av[ií]same)\s*(que|de)?\s*/i,'');
+  const now=new Date();let d=new Date(now),found=false,rel=false;
+  let n=norm(t),m=n.match(/\ben (\d+|una|media) (minutos?|horas?)/);
+  if(m){const v=m[1]==='una'?1:m[1]==='media'?.5:+m[1];d=new Date(now.getTime()+v*(m[2][0]==='m'?60000:3600000));found=rel=true;t=t.replace(/\ben (\d+|una|media) (minutos?|horas?)/i,'')}
+  else{
+    m=n.match(/\ba las? (\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?|de la manana|de la tarde|de la noche|de la madrugada)?/);
+    if(m){let h=+m[1];const mi=+(m[2]||0),p=m[3]||'';if(/p\.?m|tarde|noche/.test(p)&&h<12)h+=12;if(/a\.?m|manana|madrugada/.test(p)&&h===12)h=0;d.setHours(h,mi,0,0);found=true;t=t.replace(/\ba las? \d{1,2}(:\d{2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?|de la \S+)?/i,'')}
+    else d.setHours(8,0,0,0);
+    const n2=norm(t);let off=null;
+    if(/pasado manana/.test(n2))off=2;else if(/\bmanana\b/.test(n2))off=1;
+    else{const i=DN.findIndex(x=>new RegExp('\\b'+x+'\\b').test(n2));if(i>=0){off=(i-now.getDay()+7)%7;if(!off&&d<=now)off=7}}
+    if(off!==null)d.setDate(d.getDate()+off);else if(d<=now)d.setDate(d.getDate()+1);
+  }
+  t=t.replace(/pasado ma[ñn]ana|ma[ñn]ana|\bhoy\b|\bel (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/gi,'').replace(/\s+/g,' ').trim()||raw;
+  rems.push({id:Date.now(),due:d.getTime(),t:t[0].toUpperCase()+t.slice(1),done:false,fired:false});
+  sv('nr_rem',rems);rRem();
+  toast('Aviso: '+dF(d)+' '+hF(d)+(found?'':' (no dijiste la hora, puse las 8:00)'));
+  say('Listo, te aviso '+(rel?'en el tiempo indicado':'a las '+hF(d)));
+}
+function rRem(){
+  const l=[...rems].sort((a,b)=>a.due-b.due);
+  $('rl').innerHTML=l.length?l.map(r=>`<div class="card rr ${r.done?'dn':''}"><div><b>${dF(r.due)} · ${hF(r.due)}</b><br>${esc(r.t)}${r.fired&&!r.done?' <em class="mut">(ya sonó)</em>':''}</div><div style="white-space:nowrap"><button class="ib" data-ok="${r.id}">✔</button><button class="ib" data-x="${r.id}">🗑</button></div></div>`).join(''):'<p class="mut">No tienes avisos. Di “recuérdame …”.</p>';
+}
+$('rl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ok){const r=rems.find(x=>x.id==b.dataset.ok);r.done=!r.done;r.fired=true}
+  if(b.dataset.x)rems=rems.filter(x=>x.id!=b.dataset.x);
+  sv('nr_rem',rems);rRem()};
+function alarm(r){
+  $('bt').textContent='⏰ '+r.t;$('ban').hidden=false;
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+  beep(988,.3);setTimeout(()=>beep(988,.3),450);say('Recordatorio: '+r.t);
+  try{if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification('NR Rental',{body:r.t,vibrate:[300,150,300],tag:'r'+r.id}))}catch(e){}
+}
+$('bo').onclick=()=>{$('ban').hidden=true};
+function chk(){let c=0;rems.forEach(r=>{if(!r.fired&&!r.done&&r.due<=Date.now()){r.fired=true;c=1;alarm(r)}});if(c){sv('nr_rem',rems);rRem()}}
+setInterval(chk,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chk();lock()}});
+
+/* ---------- Máquinas ---------- */
+function rMach(){
+  $('ml').innerHTML=mach.map((m,i)=>`<div class="card rr"><div><b>${esc(m.n)}</b><br><span class="mut">Apodos: ${esc(m.a)}</span></div><button class="ib" data-m="${i}">🗑</button></div>`).join('')||'<p class="mut">Sin máquinas.</p>';
+}
+$('ml').onclick=e=>{const b=e.target.closest('button');if(b&&confirm('¿Quitar esta máquina de la lista? Las notas viejas se conservan.')){mach.splice(+b.dataset.m,1);sv('nr_mach',mach);rMach();render()}};
+$('mb').onclick=()=>{const a=$('ma').value.trim(),n=$('mn').value.trim();if(!a||!n){toast('Escribe el apodo y el nombre completo');return}
+  mach.push({a,n});sv('nr_mach',mach);$('ma').value=$('mn').value='';rMach();render();toast('Máquina agregada')};
+
+/* ---------- Voz ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const WAKE=/\b(?:(?:hey|ey|hei|jey|oye|ok)\s+(?:sercon|sergon|serkon|sarcon|cercon|sercom|sergio|serko|surcon)|sercon|sergon|serkon)\b/;
+let mode='off',rec=null,armed=0,wakeOn=false,wl=null;
+function ui(){$('mic').classList.toggle('on',mode!=='off');
+  $('st').textContent=mode==='once'?'Escuchando… habla ahora':mode==='wake'?'Esperando “Hey Sercon”…':'Toca el micrófono y habla'}
+async function lock(){try{if(mode!=='off'&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null}}else if(mode==='off'&&wl){await wl.release();wl=null}}catch(e){}}
+function stopRec(){const r=rec;rec=null;if(r){try{r.abort()}catch(e){}}}
+function startRec(){
+  stopRec();if(mode==='off')return;
+  if(!SR){toast('Este navegador no tiene dictado. Abre la app en Chrome.');mode='off';ui();return}
+  const r=new SR();r.lang='es-MX';r.continuous=mode==='wake';r.interimResults=true;rec=r;
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin(t);else it+=t}if(it)$('live').textContent=it+'…'};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wakeOn=false;$('wake').checked=false;setMode('off');toast('Permite el micrófono para esta página en Chrome')}};
+  r.onend=()=>{if(rec===r){rec=null;if(mode!=='off')setTimeout(startRec,300)}};
+  try{r.start()}catch(e){}
+}
+function setMode(m){mode=m;ui();lock();m==='off'?stopRec():startRec()}
+function fin(t){
+  t=t.trim();if(!t)return;
+  if(mode==='once'){setMode(wakeOn?'wake':'off');handle(t);return}
+  const m=norm(t).match(WAKE);
+  if(m){const a=t.slice(m.index+m[0].length).replace(/^[\s,.:;-]+/,'');
+    if(a.length>2)handle(a);else{armed=Date.now()+15000;beep();$('st').textContent='Dime la nota…'}return}
+  if(armed>Date.now()){armed=0;ui();handle(t)}
+}
+function handle(t){
+  t=t.trim();if(!t)return;$('live').textContent='“'+t+'”';
+  /^(recuerdame|recordatorio|avisame)/.test(norm(t))?addRem(t):addNote(t);
+}
+$('mic').onclick=()=>{askPerm();setMode(mode==='once'?(wakeOn?'wake':'off'):'once')};
+$('wake').onchange=e=>{wakeOn=e.target.checked;askPerm();if(mode!=='once')setMode(wakeOn?'wake':'off')};
+$('add').onclick=()=>{askPerm();const v=$('txt').value;$('txt').value='';handle(v)};
+$('txt').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
+
+/* ---------- Pestañas y arranque ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$('t-'+b.dataset.t).classList.add('on')});
+render();rRem();rMach();chk();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
